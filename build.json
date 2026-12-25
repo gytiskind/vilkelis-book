@@ -1,0 +1,53 @@
+{
+ "id": "c6b2a2fa7f8e",
+ "ref": "crew/sitetest",
+ "commit": "0683faf20982359a15869c989e0c3550fc4e3760",
+ "made": "2026-12-25T12:29:02Z",
+ "stories": {
+  "kaledos": {
+   "ep": 23,
+   "map": false,
+   "wheel": true
+  },
+  "kryziuociai": {
+   "ep": 3,
+   "map": true,
+   "wheel": false
+  },
+  "kucios": {
+   "ep": 25,
+   "map": false,
+   "wheel": true
+  },
+  "mindaugas": {
+   "ep": 2,
+   "map": false,
+   "wheel": true
+  },
+  "perkunas": {
+   "ep": 7,
+   "map": true,
+   "wheel": false
+  },
+  "piliakalniai": {
+   "ep": 6,
+   "map": true,
+   "wheel": false
+  },
+  "saule": {
+   "ep": 4,
+   "map": true,
+   "wheel": true
+  },
+  "vilnius": {
+   "ep": 1,
+   "map": true,
+   "wheel": false
+  },
+  "zalgiris": {
+   "ep": 5,
+   "map": false,
+   "wheel": true
+  }
+ }
+}

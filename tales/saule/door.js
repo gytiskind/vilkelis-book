@@ -1,2 +1,2 @@
-export default { id: 'saule', place: [55.934, 23.314], words: 'Šiauliai: Saulės mūšis', sign: 'd-sign-saule', mini: 'd-saule', miniAt: [-.54, .04, .4], side: 1, ink: '#d9a32a', hello: ['sm00', 'Ar prisimeni, kas yra riteris?'],
+export default { id: 'saule', ep: 4, place: [55.934, 23.314], on: [9, 22], mood: 'feast', art: 'd-saule', size: .5, spot: [0, 2.4], foot: 1, signS: .56, signW: .54, hint: 'Paliesk saulę. Čia Saulės mūšis!', words: 'Šiauliai: Saulės mūšis', sign: 'd-sign-saule', mini: 'd-saule', miniAt: [-.54, .04, .4], side: 1, ink: '#d9a32a', hello: ['sm00', 'Ar prisimeni, kas yra riteris?'],
   open: () => import('./tale.js') };

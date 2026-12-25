@@ -4,3 +4,6 @@ export { default as kaledos } from './kaledos/door.js';
 export { default as mindaugas } from './mindaugas/door.js';
 export { default as saule } from './saule/door.js';
 export { default as zalgiris } from './zalgiris/door.js';
+export { default as piliakalniai } from './piliakalniai/door.js';
+export { default as perkunas } from './perkunas/door.js';
+export { default as kryziuociai } from './kryziuociai/door.js';

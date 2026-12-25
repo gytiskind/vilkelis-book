@@ -1,8 +1,8 @@
 {
  "version": 2,
- "made": "2026-12-23T09:26:56Z",
+ "made": "2026-12-25T08:51:16Z",
  "channel": "https://www.youtube.com/@SmalsusisVilkelis",
- "stage": "eauElHUAmlo",
+ "stage": "eLi3IZhUnWY",
  "films": [
   {
    "yt": "5wwoWYOj4Zw",
@@ -159,6 +159,17 @@
      "youtube": "https://www.youtube.com/shorts/8V6pte1eaH8"
     }
    ]
+  },
+  {
+   "yt": "eLi3IZhUnWY",
+   "title": "Perkūnas ir senieji dievai",
+   "posted": "2026-12-25",
+   "thumb": "films/eLi3IZhUnWY.jpg",
+   "ep": 7,
+   "row": "history",
+   "new_until": "2026-12-31",
+   "youtube": "https://www.youtube.com/watch?v=eLi3IZhUnWY",
+   "shorts": []
   },
   {
    "yt": "z0VIiXdDoMA",

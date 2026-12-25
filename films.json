@@ -1,6 +1,6 @@
 {
  "version": 2,
- "made": "2026-12-25T12:28:52Z",
+ "made": "2026-12-25T13:22:42Z",
  "channel": "https://www.youtube.com/@SmalsusisVilkelis",
  "stage": "eLi3IZhUnWY",
  "films": [
@@ -169,7 +169,15 @@
    "row": "history",
    "new_until": "2026-12-31",
    "youtube": "https://www.youtube.com/watch?v=eLi3IZhUnWY",
-   "shorts": []
+   "shorts": [
+    {
+     "yt": "I3OhjxQTTAM",
+     "title": "Kodėl į šaltinį mesdavo pinigus?",
+     "posted": "2026-12-25",
+     "thumb": "films/I3OhjxQTTAM.jpg",
+     "youtube": "https://www.youtube.com/shorts/I3OhjxQTTAM"
+    }
+   ]
   },
   {
    "yt": "z0VIiXdDoMA",

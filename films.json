@@ -1,6 +1,6 @@
 {
  "version": 2,
- "made": "2026-12-25T13:22:42Z",
+ "made": "2026-12-27T08:43:48Z",
  "channel": "https://www.youtube.com/@SmalsusisVilkelis",
  "stage": "eLi3IZhUnWY",
  "films": [
@@ -170,6 +170,13 @@
    "new_until": "2026-12-31",
    "youtube": "https://www.youtube.com/watch?v=eLi3IZhUnWY",
    "shorts": [
+    {
+     "yt": "mKSlIjSk2kI",
+     "title": "Kas ten važiuoja per dangų?",
+     "posted": "2026-12-27",
+     "thumb": "films/mKSlIjSk2kI.jpg",
+     "youtube": "https://www.youtube.com/shorts/mKSlIjSk2kI"
+    },
     {
      "yt": "I3OhjxQTTAM",
      "title": "Kodėl į šaltinį mesdavo pinigus?",

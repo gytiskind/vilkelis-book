@@ -16,6 +16,13 @@ export function shadowBox(w, h, d = 60) { const c = W.key.shadow.camera; c.left 
 export const soon = n => texture(n).then(() => W.r.initTexture(G.tex[n])).catch(() => { });
 
 const cam = W.camS = Object.fromEntries('tx ty tz el az w h fov'.split(' ').map(k => [k, new Spring(k === 'fov' ? 30 : 0, 5.2, 4.4)])); export const lean = W.lean = { x: 0, y: 0, sx: 0, sy: 0 }; W.shake = 0; W.capPx = 120;
+const ZM = W.zoom = { k: 1, x: 0, z: 0, y: .03, g: new THREE.Vector3() } /* y: the land's face on the open map */, zt = new THREE.Vector3(), zd = new THREE.Vector3();
+function zoomCam(c) {
+  zt.set(cam.tx.x, cam.ty.x, cam.tz.x); zd.subVectors(zt, c.position);
+  if (zd.y < -1e-4) ZM.g.copy(c.position).addScaledVector(zd, (ZM.y - c.position.y) / zd.y); else ZM.g.copy(zt);
+  if (ZM.k !== 1 || ZM.x || ZM.z) { c.position.sub(ZM.g).divideScalar(ZM.k).add(ZM.g); zt.sub(ZM.g).divideScalar(ZM.k).add(ZM.g); c.position.x += ZM.x; c.position.z += ZM.z; zt.x += ZM.x; zt.z += ZM.z; }
+  c.lookAt(zt);
+}
 export function shot(o, snap, speed = 1) { if ('w' in o && !('fov' in o)) o = { ...o, fov: 30 }; for (const k in o) { const s = cam[k]; if (!s) continue; s.k = 5.2 * speed * speed; s.c = 4.5 * speed; s.q = undefined; snap ? s.set(o[k]) : s.t = o[k]; } }
 export function glide(o, snap, speed) { if (!still) { W.moves = (W.moves || 0) + !snap; return shot(o, snap, speed); } const v = Math.min(Math.max(speed ?? .8, .75), .9), now = Object.keys(cam).map(k => [cam[k], cam[k].t, cam[k].q ?? cam[k].t, k in o || (k === 'fov' && 'w' in o)]); shot(o, snap, v); if (snap) return; let far = 0; for (const [s, t, goal, asked] of now) { s.m = 3 * v; if (!asked) { s.q = goal; continue; } if (s.t !== goal) far = 1; s.q = s.t; s.t = t; } W.moves = (W.moves || 0) + far; }
 const probe = {}; function insetTop(at = 'top') { let p = probe[at]; if (!p) { p = probe[at] = document.createElement('div'); p.style.cssText = `position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-${at})`; document.body.appendChild(p); } return parseFloat(getComputedStyle(p).paddingTop) || 0; }
@@ -26,7 +33,7 @@ export function camStep(dt, T) {
   const stir = G.stir; for (const k in cam) { const s = cam[k]; if (s.q !== undefined) s.t += (s.q - s.t) * (1 - Math.exp(-dt * s.m)); s.step(dt); } G.stir = stir; /* the camera alone moves no shadow */ airStep(); const L = lean, f = 1 - Math.exp(-dt * 3.2); L.sx += (L.x - L.sx) * f; L.sy += (L.y - L.sy) * f;
   const c = W.cam; if (Math.abs(c.fov - cam.fov.x) > .01) { c.fov = cam.fov.x; c.updateProjectionMatrix(); } const tv = Math.tan(c.fov * Math.PI / 360); W.footK = (W.footK || 0) + ((W.menu ? 1 : 0) - (W.footK || 0)) * (1 - Math.exp(-dt * 4)); const cap = W.capPx + W.footK * W.foot; W.topK = (W.topK || 0) + ((W.clearTop ? 1 : 0) - (W.topK || 0)) * (1 - Math.exp(-dt * 4)); const top = W.topK * (W.insetTop || 0), vis = Math.max(.4, (W.vh - cap - top) / W.vh), dist = Math.max(cam.w.x / (2 * tv * c.aspect), cam.h.x / (2 * tv * vis));
   const q = calm ? .25 : 1, idle = calm ? 0 : Math.sin(T * .23) * .02, az = cam.az.x - L.sx * .2 * q + idle, el = Math.max(.06, cam.el.x + L.sy * .1 * q + (calm ? 0 : Math.sin(T * .31) * .008)); W.shake *= Math.exp(-dt * 2.6); const sh = calm ? 0 : W.shake;
-  c.position.set(cam.tx.x + Math.sin(az) * Math.cos(el) * dist + Math.sin(T * 71) * sh * .05, cam.ty.x + Math.sin(el) * dist + Math.sin(T * 83) * sh * .05, cam.tz.x + Math.cos(az) * Math.cos(el) * dist); c.lookAt(cam.tx.x, cam.ty.x, cam.tz.x);
+  c.position.set(cam.tx.x + Math.sin(az) * Math.cos(el) * dist + Math.sin(T * 71) * sh * .05, cam.ty.x + Math.sin(el) * dist + Math.sin(T * 83) * sh * .05, cam.tz.x + Math.cos(az) * Math.cos(el) * dist); zoomCam(c); /* the map's zoom, on top of where the springs put the camera */
   /* the picture sits between the top inset (only where W.clearTop asks for it: the map) and the caption's room */ c.setViewOffset(W.vw, W.vh, 0, (cap - top) / 2, W.vw, W.vh); c.updateMatrixWorld();
 }
 export function viewOf(o) { const tv = Math.tan((o.fov || 30) * Math.PI / 360), as = W.vw / W.vh, vis = Math.max(.4, (W.vh - W.capPx - W.foot) / W.vh), d = Math.max(o.w / (2 * tv * as), o.h / (2 * tv * vis)), y = o.ty + Math.sin(o.el) * d, z = o.tz + Math.cos(o.el) * d; return (px, py, pz) => [px - o.tx, ((y - py) * Math.sin(o.el) + (z - pz) * Math.cos(o.el)) * tv * as]; }

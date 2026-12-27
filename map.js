@@ -57,6 +57,7 @@ mp.late = []; mp.up = 0; const sunY = u => mix(-.12, W.wide ? 1.7 : 2.0, u); exp
 function printed(page, land) { const s = 110, c = document.createElement('canvas'), x = c.getContext('2d'), d = PIECES['map-land'], X0 = (BW / 2 - LAND.ax) * s, Y0 = (BH / 2 + LAND.ay) * s; c.width = BW * s; c.height = BH * s; x.drawImage(page.image, 0, 0, c.width, c.height); x.beginPath(); for (let i = 0; i < d.p.length; i += 2) x.lineTo(X0 + d.p[i] * s, Y0 - d.p[i + 1] * s); x.closePath(); x.clip(); x.drawImage(land.image, X0, Y0 - LAND.h * s, LAND.w * s, LAND.h * s); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 const down = (s, dt) => { const x = s.step(dt); if (!s.t && x < .002 && Math.abs(s.v) < .2) { s.set(0); return 0; } if (x >= 0 || s.t) return x; s.x = 0; s.v *= s.v < -.12 ? -.22 : 0; return 0; };
 export function step(dt, T) {
+  zoomFrame(dt);
   const s = Math.exp(mp.z.step(dt) * Math.log(Z)); mp.g.scale.setScalar(s); mp.k = Math.min(1, Math.max(0, mp.z.x)); mp.g.position.copy(mp.o).multiplyScalar(1 - mp.k - s); /* the dive goes into the point o: it ends in the world's middle */ const on = mp.rest.visible = mp.z.x < .985 || mp.z.t < 1 || !!mp.leaving; G.cook.value = .9 * (1 - ss(0, .5, mp.k));
   W.key.target.position.set(mix(cx, 0, mp.k), mix(.5, 2.2, mp.k), mix(cz + 1, 1, mp.k)); W.key.target.updateMatrixWorld(); const b = mix(9.5, W.wide ? 13 : 8, mp.k), h = mix(15, 11, mp.k); if (mp.sb !== b) { shadowBox(b, h); mp.sb = b; } mp.hold.userData.over = on; if (!on) return; const H_ = mp.hold.userData; mp.sink.t = (mp.z.t === 1 && mp.k > .6 && !mp.leaving) || H_.thick > (mp.leaving ? .5 : .15) ? 1 : 0; H_.sunk = mp.sink.step(dt); mp.rest.position.y = -.4 * H_.sunk; /* all of it as one book: the wheel must not come up through its own page */ /* once a story covers it, what lay here goes down, so that no corner of it looks out at the front */
   const o = mp.open.step(dt), l = down(mp.leaf, dt); mp.cover.rotation.x = mix(Math.PI / 2, -.16, o); mp.lf.rotation.x = Math.max(mix(Math.PI / 2 - .004, -.155, l), mp.cover.rotation.x + (o < .02 ? 0 : .003)); mp.lA.u.uBend.value = Math.max(-.5, Math.min(.5, mp.leaf.v * .16 * (1 - ss(.9, 1, l)))) + (1 - ss(.5, 1, l)) * ss(0, .15, l) * .1; mp.lf.visible = o > .01;
@@ -81,7 +82,7 @@ async function openYear() {
   const n = today(), spin = 292; mp.spun = true; mp.theme = 'year'; mp.leaf.set(1); mp.leaf2.set(1); mp.raise.set(1); year.lie(n.day, spin); S.loop('m-day', .2); await wait(.35); S.play('unfold', { rate: .8, gain: .8 }); mp.open.t = 1; shot(CAM.year(), 0, .85); await until(() => mp.open.x > .74); await stand(n, spin);
 }
 export async function toYear() {
-  mp.theme = 'year'; mp.at = 'turning'; ui.hots(false); hint(); fold(true); mp.land.t = 0; S.play('unfold', { rate: .9 }); shot(CAM.year(), 0, .85); await wait(.42); if (!mp.yr && !await mp.need()) { mp.theme = 'map'; shot(CAM.map(), 0, .85); rise(); await wait(1.4); return mp.lost(); }
+  mp.theme = 'year'; mp.at = 'turning'; zoomOn(0); ui.hots(false); hint(); fold(true); mp.land.t = 0; S.play('unfold', { rate: .9 }); shot(CAM.year(), 0, .85); await wait(.42); if (!mp.yr && !await mp.need()) { mp.theme = 'map'; shot(CAM.map(), 0, .85); zoomOn(1); rise(); await wait(1.4); return mp.lost(); }
   const n = today(), spin = mp.spun ? 40 : 292; mp.spun = true; mp.raise.t = 1; await until(() => mp.raise.x > .93 && mp.land.x < .004 && !mp.flaps.some(f => f.g.visible)); year.lie(n.day, spin); mp.leaf2.t = 1; S.play('turn', { rate: .8 }); await until(() => mp.leaf2.x > .8); await stand(n, spin);
 }
 async function stand(n, spin) {
@@ -92,19 +93,19 @@ async function stand(n, spin) {
 const roll = t => { const a = .18, b = .42, v = 1 / (1 - a / 2 - b / 2); return t < a ? v * t * t / (2 * a) : t < 1 - b ? v * (t - a / 2) : 1 - v * (1 - t) * (1 - t) / (2 * b); };
 const hintYear = n => { const K = n.feast && year.yr.doors[n.feast.id]; year.yr.nTurn ? K && hint(c => { const [x, y] = toScreen(K.f.g, .1, .45, .2); return [x, y + Math.sin(c * 12.57) * 6]; }, W.wide ? n.feast.hint : '') : hint(c => { const e = ss(.12, .8, c), q = mix(.42, -.42, e), [x, y] = toScreen(year.yr.hub, Math.sin(q) * 3.9, .2, Math.cos(q) * 3.9); return [x, y]; }, W.wide ? 'Pasuk metų ratą!' : ''); };
 export async function toMap() {
-  mp.theme = 'map'; mp.at = 'turning'; ui.hots(false); hint(); year.fold(); S.play('unfold', { rate: .9 }); shot(CAM.map(), 0, .85); await until(() => year.yr.up.x < .06); mp.leaf2.t = 0; S.play('turn', { rate: .8 }); S.loop('day', .18); await until(() => !year.yr.here && !mp.leaf2.x); rise(); S.play('unfold'); await wait(1.4); mp.pup.hop(); S.play('chime2'); mp.at = 'map'; ui.hots(true); await wait(.4); mp.been ? caption() : hint(under, 'Paliesk Vilnių. Tavęs laukia istorija!');
+  mp.theme = 'map'; mp.at = 'turning'; ui.hots(false); hint(); year.fold(); S.play('unfold', { rate: .9 }); shot(CAM.map(), 0, .85); zoomOn(1); await until(() => year.yr.up.x < .06); mp.leaf2.t = 0; S.play('turn', { rate: .8 }); S.loop('day', .18); await until(() => !year.yr.here && !mp.leaf2.x); rise(); S.play('unfold'); await wait(1.4); mp.pup.hop(); S.play('chime2'); mp.at = 'map'; ui.hots(true); await wait(.4); mp.been ? caption() : hint(zoomed() ? null : under, 'Paliesk Vilnių. Tavęs laukia istorija!');
 }
 export function settled() { const K = year.doorsAtFront()[0]; year.yr.nTurn = (year.yr.nTurn || 0) + 1; if (K) mp.near?.(K.D.id); if (K && year.yr.nTurn < 4) hintYear({ feast: K.D }); }
 const under = c => { const [x, y] = toScreen(mp.signs.vilnius.g, .25, 0, 0); return [x, y + 4 + Math.sin(c * 12.57) * 6]; };
-export const caption = () => hint(under, 'Kur keliausime toliau?');
+export const caption = () => hint(zoomed() ? null : under, 'Kur keliausime toliau?'); /* zoomed in, Vilnius may be off the screen or under the zoom: the words alone */
 async function hops(f, to, n, d, h, s1) { const p = f.g.position, a = [p.x, p.y, p.z], s0 = f.g.scale.x; let t = 0; await until(dt => { t = Math.min(1, t + dt / d); const k = t * n % 1, e = t; p.set(mix(a[0], to[0], e), mix(a[1], to[1], e) + Math.sin(k * Math.PI) * h * (t < 1 ? 1 : 0), mix(a[2], to[2], e)); f.g.scale.setScalar(mix(s0, s1, ss(.55, 1, t))); if (k < f.lk) { f.ears(3); S.play('pop' + (1 + (t * n | 0) % 3), { gain: .4 }); } f.lk = k; return t >= 1; }); }
 const BEHIND = new THREE.Vector3(0, .1, -.34), into = o => { mp.o.copy(o); mp.hold.position.set(o.x, o.y + .022, o.z); };
 export async function toVilnius(story) {
-  into(mp.o.set(0, 0, 0));  mp.at = 'dive'; ui.hots(false); hint(); shot(CAM.vilnius(), 0, .7); story.sounds(); const v = say('l05', 'Ar tu buvai Vilniuje? Jei dar ne, nieko tokio. Šiandien mes ten nukeliausime kartu!', 'pup'); mp.pup.hop(); await wait(.9); mp.grow.t = 1; await hops(mp.pup, [.1, .5 - PY, .35], 5, 3.1, .75, .24); mp.pup.pop(0, 0); mp.hill.push(1.4); S.play('thud', { gain: .6 }); await wait(.5);
+  into(mp.o.set(0, 0, 0));  mp.at = 'dive'; zoomOn(0); ui.hots(false); hint(); shot(CAM.vilnius(), 0, .7); story.sounds(); const v = say('l05', 'Ar tu buvai Vilniuje? Jei dar ne, nieko tokio. Šiandien mes ten nukeliausime kartu!', 'pup'); mp.pup.hop(); await wait(.9); mp.grow.t = 1; await hops(mp.pup, [.1, .5 - PY, .35], 5, 3.1, .75, .24); mp.pup.pop(0, 0); mp.hill.push(1.4); S.play('thud', { gain: .6 }); await wait(.5);
   fold(true); S.play('unfold', { rate: .85 }); mp.castle.pop(0, 0); mp.hill.pop(9, 1); story.st.inZ = 46; story.arrive(); await wait(.32); mp.z.t = 1; shot(story.SH.wide(), 0, .95); await v; mp.at = 'story';
 }
 export async function toPlace(tale, D) {
-  mp.at = 'dive'; ui.hots(false); hint(); tale.sounds(); const m = mp.minis[D.id]; mp.rest.updateMatrixWorld(true); into(m.g.getWorldPosition(mp.o).add(BEHIND)); const o = mp.o; shot({ tx: o.x, ty: o.y + .4, tz: o.z + .34, el: .42, az: .08, w: W.wide ? 4.4 : 2.7, h: W.wide ? 2.8 : 3.8 }, 0, .8); m.a.v += 4; mp.pup.hop(); S.play('chime2'); const v = D.hello && say(...D.hello, 'pup'); await wait(1.5);
+  mp.at = 'dive'; zoomOn(0); ui.hots(false); hint(); tale.sounds(); const m = mp.minis[D.id]; mp.rest.updateMatrixWorld(true); into(m.g.getWorldPosition(mp.o).add(BEHIND)); const o = mp.o; shot({ tx: o.x, ty: o.y + .4, tz: o.z + .34, el: .42, az: .08, w: W.wide ? 4.4 : 2.7, h: W.wide ? 2.8 : 3.8 }, 0, .8); m.a.v += 4; mp.pup.hop(); S.play('chime2'); const v = D.hello && say(...D.hello, 'pup'); await wait(1.5);
   fold(true); m.t = -1; m.a.t = 1; S.play('unfold', { rate: .85 }); await wait(.2); tale.st.inZ = 46; tale.arrive(); wait(.42).then(() => m.pop(0, 0)).catch(() => { }); mp.z.t = 1; shot((tale.SH.first || tale.SH.wide)(), 0, .95); await v; mp.at = 'story';
 }
 export async function toFeast(tale, K) {
@@ -113,12 +114,12 @@ export async function toFeast(tale, K) {
 }
 export async function back(story) {
   mp.been = true; if (mp.theme === 'year') { mp.at = 'dive'; ui.hots(false); for (const id in year.yr.doors) year.yr.doors[id].going = 0; mp.leaving = 1; story.leave(); await wait(.4); mp.z.t = 0; mp.leaving = 0; shot(CAM.year(), 0, .95); await wait(.45); year.rise(mp.day, 0); S.play('unfold', { rate: .8 }); await wait(1.1); story.gone(); await wait(.7); year.yr.pup.hop(); S.play('chime2'); mp.at = 'year'; ui.hots(true); return; }
-  mp.at = 'dive'; ui.hots(false); mp.leaving = 1; story.st.outZ = 62; /* from high over the map one sees further out over the reader's edge */ story.leave(); await wait(.4); mp.z.t = 0; mp.leaving = 0; shot(CAM.map(), 0, .95); await wait(.6); mp.grow.t = 0; rise(.1); await wait(.7); story.gone(); await wait(1.3); mp.pup.hop(); mp.at = 'map'; ui.hots(true); }
+  mp.at = 'dive'; ui.hots(false); mp.leaving = 1; story.st.outZ = 62; /* from high over the map one sees further out over the reader's edge */ story.leave(); await wait(.4); mp.z.t = 0; mp.leaving = 0; shot(CAM.map(), 0, .95); zoomOn(1); await wait(.6); mp.grow.t = 0; rise(.1); await wait(.7); story.gone(); await wait(1.3); mp.pup.hop(); mp.at = 'map'; ui.hots(true); }
 let off = [];
 export function unvisit() { mp.lift = mp.dawn = 0; mp.up = 0; off.forEach((f, i) => f.pop(.3 + i * .02)); off = []; mp.fight.forEach(f => f.pop(0, 0)); }
 async function stride(f, x, z, d) { const p = f.g.position, a = p.x, b = p.z, n = Math.max(1, Math.round(d / .32)); let t = 0; await until(dt => { t = Math.min(1, t + dt / d); p.x = mix(a, x, t); p.z = mix(b, z, t); f.m.position.y = Math.abs(Math.sin(t * n * Math.PI)) * .16; f.r.t = Math.sin(t * n * Math.PI) * .06; return t >= 1; }); f.r.t = 0; f.m.position.y = 0; S.play('pop2', { gain: .4 }); }
 export async function visit(k) {
-  hint(); ui.hots(false); ui.link(); mp.at = k; shot(CAM[k](), 0, .9); const X0 = k === 'siauliai' ? mp.sx : mp.trakai.g.position.x, Z0 = k === 'siauliai' ? mp.sz : mp.trakai.g.position.z, mine = f => f.id === k && !f.sign;
+  hint(); ui.hots(false); ui.link(); mp.at = k; zoomOn(0); shot(CAM[k](), 0, .9); const X0 = k === 'siauliai' ? mp.sx : mp.trakai.g.position.x, Z0 = k === 'siauliai' ? mp.sz : mp.trakai.g.position.z, mine = f => f.id === k && !f.sign;
   off = mp.flaps.filter(f => f.a.t && !f.flower && !mp.fight.includes(f) && !mine(f) && (f !== mp.pup || !W.wide) && (f.sign || f === mp.pup || f.g.parent === mp.vil || ['trakai', 'vilnius'].includes(f.id) || (f.g.parent === mp.top && Math.abs(f.g.position.x - X0) < 2.1 && f.g.position.z > Z0 + .1 && f.g.position.z < Z0 + 3))); if (k === 'trakai') off = off.filter(f => f.g.parent !== mp.vil); off.forEach((f, i) => f.pop(i * .02, 0)); await wait(.35);
   if (k === 'siauliai') {
     const Z = mp.zem, Od = mp.ord; Z.g.position.set(mp.sx - 1.0, 0, mp.sz - .05); Od.g.position.set(mp.sx + 1.95, 0, mp.sz + .35); for (const f of [Z, Od]) { f.r.t = 0; f.m.position.y = 0; } mp.up = 0; mp.dawn = 1; mp.lift = 1; S.play('pop1'); await wait(.5);
@@ -128,7 +129,7 @@ export async function visit(k) {
   } else { mp.trakai.a.v += 4; mp.trakai.push(1.2); mp.tboat.push(2); S.play('splash'); ripple(mp.tboat.g.position.x, mp.tboat.g.position.z + .03, .5); for (const f of mp.flaps) if (f.id === k) f.a.v += 2; ui.caption('Trakai. Netrukus! Šią istoriją dar lankstome.'); await wait(1.4); mp.tboat.push(-2); ripple(mp.tboat.g.position.x, mp.tboat.g.position.z + .03, .5); }
   { let t = 0; await until(dt => (t += dt) > (k === 'siauliai' ? 16 : 2.6)); } await unvisitNow();
 }
-export async function unvisitNow() { mp.been = true; ui.link(); hint(); mp.at = 'map'; ui.hots(true); shot(CAM.map(), 0, .8); unvisit(); await wait(.9); caption(); }
+export async function unvisitNow() { mp.been = true; ui.link(); hint(); mp.at = 'map'; ui.hots(true); shot(CAM.map(), 0, .8); zoomOn(1); unvisit(); await wait(.9); caption(); }
 export function ripple(x, z, s = 1) { const m = mp.ring.sort((a, b) => b.t - a.t)[0]; m.t = 0; m.s = s; m.position.set(x, mp.top.position.y + .05, z); }
 
 const own = o => { while (o) { if (o.userData.own) return o.userData.own; o = o.parent; } };
@@ -136,4 +137,44 @@ export function tap(x, y) {
   const L = [mp.lnd, mp.lA]; for (const f of mp.flaps) if (f.g.visible) { f.m.userData.own = f; L.push(f.m); } for (const h of mp.hangs) if (h.g.visible) { h.m.userData.own = h; L.push(h.m); } const hit = rayAt(x, y) && W.ray.intersectObjects(L, true)[0], f = hit && own(hit.object);
   if (f === mp.pup) { f.hop(); if (!awoo(f)) S.play('chime2'); return; } if (f?.id && f.id !== 'sea') return f.id; if (f) { if (f.id === 'sea') { f.push(2.5); S.play('splash'); ripple(f.g.position.x, f.g.position.z + .1); } else { f.push(f.cloud ? 1.6 : (x < W.vw / 2 ? 1.8 : -1.8)); S.play('pop' + (1 + (Math.random() * 3 | 0)), { gain: .7 }); } return; }
   if (hit?.object === mp.lnd) { const q = mp.top.worldToLocal(hit.point.clone()), near = Object.keys(mp.pins).map(k => [Math.hypot(mp.pins[k].position.x - q.x, mp.pins[k].position.z - q.z), k]).sort((a, b) => a[0] - b[0])[0]; if (mp.at === 'map' && near[0] < .32) return near[1]; const w = mp.fl[mp.fi++ % 6]; w.g.position.set(q.x, 0, q.z); w.a.set(0); w.pop(0); S.play('chime' + (1 + mp.fi % 4)); }
+}
+
+export const ZMAX = 3, ZSTEP = Math.pow(ZMAX, 1 / 4);
+export const zs = mp.zs = { k: 1, tk: 1, kv: 0, x: 0, z: 0, a: null, rate: 9, w: new Spring(1, 9, 6), B: null, vx: 0, vz: 0 };
+const ZPL = new THREE.Plane(new THREE.Vector3(0, 1, 0), -W.zoom.y);
+const ground = (x, y) => rayAt(x, y).ray.intersectPlane(ZPL, new THREE.Vector3());
+const zk = k => Math.max(1, Math.min(ZMAX, k));
+export const zoomed = () => zs.tk > 1.01 || zs.k > 1.01;
+export const zoomOn = v => { zs.w.t = v ? 1 : 0; };
+function base(x, y) { const P = ground(x, y), Z = W.zoom; return P && [Z.k * (P.x - Z.g.x - Z.x), Z.k * (P.z - Z.g.z - Z.z)]; }
+function bounds() {
+  const g = W.zoom.g, [yb, ye] = zs.band || [W.vh * .3, W.vh - W.capPx - (W.footK ?? 0) * W.foot], yq = yb + (ye - yb) * .25, C = [base(0, yq), base(W.vw, yq), base(0, ye), base(W.vw, ye), base(W.vw / 2, yb)];
+  if (C.some(c => !c)) return zs.B; const X = C.slice(0, 4).map(c => c[0]), Y = C.map(c => c[1]), /* across: from a quarter down the band (as zoomed out, a little sky may show by the far corners); along: the page's far edge */ P = [cx - BW / 2 - g.x, cx + BW / 2 - g.x, cz - BH / 2 - g.z, cz + BH / 2 - g.z];
+  return { P, C: [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)], R: [Math.min(0, Math.max(Math.min(...X), P[0])), Math.max(0, Math.min(Math.max(...X), P[1])), Math.min(0, Math.max(Math.min(...Y), P[2])), Math.max(0, Math.min(Math.max(...Y), P[3]))] };
+}
+function lim(B, i, k) { const e = 1 - 1 / k, lo = Math.min(B.P[i], B.C[i]) - B.C[i] / k, hi = Math.max(B.P[i + 1], B.C[i + 1]) - B.C[i + 1] / k; return [Math.max(lo, B.R[i] * e), Math.min(hi, B.R[i + 1] * e)]; }
+const hold = (x, y) => { const P = ground(x, y), Z = W.zoom; return P && { rP: [P.x - Z.g.x, P.z - Z.g.z], rQ: base(x, y), sx: x, sy: y }; };
+export function zoomTo(k, rate = 9) { zs.tk = zk(k); zs.rate = rate; zs.vx = zs.vz = 0; if (zs.a?.fin) return; const h = hold(...(zs.piv || [W.vw / 2, W.vh / 2])); if (h) { h.sx = null; zs.a = h; } }
+export const zoomStep = d => zoomTo(zs.tk * Math.pow(ZSTEP, d));
+export function zoomWheel(f, x, y) { zs.tk = zk(zs.tk * f); zs.rate = 16; zs.vx = zs.vz = 0; if (zs.a?.fin) return; /* a finger or the mouse holds the page: it keeps it */ const h = hold(x, y); if (h) { h.sx = null; zs.a = h; } }
+export function grab(x, y) { zs.vx = zs.vz = 0; zs.tk = zs.k; zs.a = hold(x, y); if (zs.a) zs.a.fin = 1; }
+export function pinch(a, b) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; zs.vx = zs.vz = 0; zs.tk = zs.k; zs.a = hold(...m); if (zs.a) { zs.a.fin = 2; zs.a.d = Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])); zs.a.k = zs.k; } }
+export function fingers(a, b) { const A = zs.a; if (!A?.fin) return; if (b && A.fin === 2) { A.sx = (a[0] + b[0]) / 2; A.sy = (a[1] + b[1]) / 2; zs.tk = zk(A.k * Math.hypot(a[0] - b[0], a[1] - b[1]) / A.d); } else { A.sx = a[0]; A.sy = a[1]; } }
+export function release() { if (zs.a?.fin) zs.a = null; }
+function zoomFrame(dt) {
+  const Z = W.zoom; let w = Math.max(0, Math.min(1, zs.w.step(dt))); if (Math.abs(w - zs.w.t) < 1e-3 && Math.abs(zs.w.v) < .01) { zs.w.set(zs.w.t); w = zs.w.t; } /* it comes to rest exactly: a story or the wheel at zoom 1, the map at its own zoom */ const here = mp.at === 'map' && mp.theme === 'map';
+  if (here && w > .98) { if (zs.k === 1) { const g = W.zoom.g, ye = W.vh - W.capPx - (W.footK ?? 0) * W.foot, f = toScreen([g.x, W.zoom.y, cz - BH / 2]); zs.band = [Math.max(0, Math.min(ye - 60, f[1])), ye]; const n = base(W.vw / 2, ye); zs.piv = [W.vw / 2, (zs.band[0] + (n && n[1] + g.z < cz + BH / 2 ? ye : toScreen([g.x, W.zoom.y, cz + BH / 2])[1])) / 2]; } zs.B = bounds(); } /* the slider and the keys zoom about the middle of the page as the map shows it zoomed out: that point stays where it is on the screen */
+  const A = zs.a, k0 = zs.k, x0 = zs.x, z0 = zs.z;
+  if (A?.fin && A.sx != null) { const q = base(A.sx, A.sy); if (q) A.rQ = q; }
+  if (A?.fin === 2) { zs.k = zs.tk; zs.kv = 0; } /* two fingers: the zoom is where they are */
+  else if (zs.k !== zs.tk) { /* (the mouse wheel while one finger or the mouse moves the map: the page stays under it and the zoom still eases) */ /* a step of the zoom starts softly and comes to rest softly: a critically damped spring on the zoom's logarithm, as fast as it was asked (rate) */ const r = zs.rate, n = Math.ceil(dt / .008), h = dt / n; let l = Math.log(zs.k); const L = Math.log(zs.tk); for (let i = 0; i < n; i++) { zs.kv += ((L - l) * r * r - zs.kv * 2 * r) * h; l += zs.kv * h; } zs.k = Math.exp(l); if (l < 0) { zs.k = 1; zs.kv = 0; l = 0; } /* never past today's view on the way out */ if (Math.abs(l - L) < .001 && Math.abs(zs.kv) < .01) { zs.k = zs.tk; zs.kv = 0; } }
+  if (A && A.rP && A.rQ) { zs.x = A.rP[0] - A.rQ[0] / zs.k; zs.z = A.rP[1] - A.rQ[1] / zs.k; if (!A.fin && zs.k === zs.tk) zs.a = null; }
+  else if (!A && (zs.vx || zs.vz)) { zs.x += zs.vx * dt; zs.z += zs.vz * dt; const f = Math.exp(-dt * 4.5); zs.vx *= f; zs.vz *= f; if (Math.hypot(zs.vx, zs.vz) < .02) zs.vx = zs.vz = 0; }
+  const B = zs.B, LX = B ? lim(B, 0, zs.k) : [0, 0], LZ = B ? lim(B, 2, zs.k) : [0, 0], bx = Math.max(LX[0], Math.min(LX[1], zs.x)), bz = Math.max(LZ[0], Math.min(LZ[1], zs.z));
+  if (here) { if (bx !== zs.x) zs.vx = 0; if (bz !== zs.z) zs.vz = 0; zs.x = bx; zs.z = bz; }
+  if (A?.fin === 1 && dt > 0) { zs.vx = zs.vx * .6 + (zs.x - x0) / dt * .4; zs.vz = zs.vz * .6 + (zs.z - z0) / dt * .4; }
+  Z.k = 1 + (zs.k - 1) * w; Z.x = zs.x * w; Z.z = zs.z * w;
+  const q = Math.pow(Z.k, W.wide ? -.75 : -.65); /* a lower eye (the wide page) sees the boards grow more */
+  if (mp.zq !== q) { mp.zq = q; G.stir = 1; for (const k in mp.signs) { const f = mp.signs[k]; f.g.scale.setScalar(f.s * q); } for (const k in mp.pins) mp.pins[k].scale.setScalar(Math.pow(q, .8)); for (const k in mp.minis) { const f = mp.minis[k]; f.g.scale.setScalar(f.s * Math.pow(q, .6)); } }
+  return k0 !== zs.k || x0 !== zs.x || z0 !== zs.z;
 }

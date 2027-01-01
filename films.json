@@ -1,8 +1,8 @@
 {
  "version": 2,
- "made": "2026-12-27T18:46:47Z",
+ "made": "2027-01-01T15:58:42Z",
  "channel": "https://www.youtube.com/@SmalsusisVilkelis",
- "stage": "eLi3IZhUnWY",
+ "stage": "XMTwyLaVPYQ",
  "films": [
   {
    "yt": "5wwoWYOj4Zw",
@@ -279,6 +279,39 @@
      "posted": "2026-12-22",
      "thumb": "films/hrJVssfLzl0.jpg",
      "youtube": "https://www.youtube.com/shorts/hrJVssfLzl0"
+    }
+   ]
+  },
+  {
+   "yt": "XMTwyLaVPYQ",
+   "title": "Kaip sutinkame Naujuosius metus?",
+   "posted": "2026-12-31",
+   "thumb": "films/XMTwyLaVPYQ.jpg",
+   "ep": 27,
+   "row": "holidays",
+   "new_until": "2027-01-06",
+   "youtube": "https://www.youtube.com/watch?v=XMTwyLaVPYQ",
+   "shorts": [
+    {
+     "yt": "ln4_9m30Vgc",
+     "title": "Ką graikai slepia pyrage?",
+     "posted": "2026-12-31",
+     "thumb": "films/ln4_9m30Vgc.jpg",
+     "youtube": "https://www.youtube.com/shorts/ln4_9m30Vgc"
+    },
+    {
+     "yt": "IWkpqjTVuLw",
+     "title": "Kiek vynuogių valgo ispanai?",
+     "posted": "2026-12-31",
+     "thumb": "films/IWkpqjTVuLw.jpg",
+     "youtube": "https://www.youtube.com/shorts/IWkpqjTVuLw"
+    },
+    {
+     "yt": "J2Ohl23wQf8",
+     "title": "Kam brazilai peršoka bangas?",
+     "posted": "2027-01-01",
+     "thumb": "films/J2Ohl23wQf8.jpg",
+     "youtube": "https://www.youtube.com/shorts/J2Ohl23wQf8"
     }
    ]
   }
